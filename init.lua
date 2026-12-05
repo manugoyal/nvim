@@ -155,7 +155,37 @@ vim.keymap.set('n', '<leader>gh[', '<cmd>GHPRPrevComment<cr>', { desc = 'Previou
 vim.keymap.set('n', '<leader>do', '<cmd>DiffviewOpen HEAD<cr>', { desc = 'Open Diffview against HEAD' })
 vim.keymap.set('n', '<leader>dc', '<cmd>DiffviewClose<cr>', { desc = 'Close Diffview' })
 vim.keymap.set('n', '<leader>df', '<cmd>DiffviewFocusFiles<cr>', { desc = 'Focus Diffview files' })
-vim.keymap.set('n', '<leader>dr', '<cmd>DiffviewRefresh<cr>', { desc = 'Refresh Diffview' })
+vim.keymap.set('n', '<leader>d.', function()
+  local view = require('diffview.lib').get_current_view()
+  if not view then
+    vim.notify('No Diffview open in this tab', vim.log.levels.INFO)
+    return
+  end
+
+  local pivot = require('diffview.utils').tabpage_list_normal_wins(view.tabpage)[1]
+  vim.api.nvim_set_current_win(pivot)
+  vim.cmd('silent hide only')
+
+  if view.files then
+    local default_layout = view.get_default_layout()
+    local merge_layout = view.get_default_merge_layout()
+    for _, file in view.files:iter() do
+      local layout = file.kind == 'conflicting' and merge_layout or default_layout
+      if file.layout.class ~= layout then
+        file:convert_layout(layout)
+      end
+    end
+
+    local file = view.panel.cur_file
+    if file and file.layout.class ~= view.cur_layout.class then
+      view:use_layout(file.layout)
+    end
+  end
+
+  view.cur_layout:recover(pivot)
+  view.panel:open()
+  vim.cmd.DiffviewRefresh()
+end, { desc = 'Refresh Diffview and restore layout' })
 vim.keymap.set('n', '<leader>dn', function()
   require('diffview.actions').select_next_entry()
 end, { desc = 'Next file in Diffview' })
