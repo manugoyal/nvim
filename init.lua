@@ -105,6 +105,7 @@ require('lazy').setup({
   {
     'sindrets/diffview.nvim',
     dependencies = { 'nvim-lua/plenary.nvim' },
+    opts = { use_icons = false },
   },
   {
     dir = vim.fn.stdpath('config') .. '/plugins/gh-pr',

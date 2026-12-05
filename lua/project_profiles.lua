@@ -10,6 +10,12 @@ local presets = {
   ['rust-all-targets'] = {
     ['rust-analyzer'] = { cargo = { allTargets = true } },
   },
+  ['rust-low-memory'] = {
+    ['rust-analyzer'] = {
+      cachePriming = { enable = false },
+      checkOnSave = false,
+    },
+  },
 }
 
 function M.apply(config)
